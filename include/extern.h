@@ -877,6 +877,9 @@ extern int breakobj(struct obj *, coordxy, coordxy, boolean, boolean) NONNULLARG
 extern boolean breaktest(struct obj *) NONNULLARG1;
 extern boolean walk_path(coord *, coord *,
                          boolean(*)(void *, coordxy, coordxy), genericptr_t) NONNULLARG12;
+extern void calc_othrow_ranges(struct obj *, enum toss_types,
+                                       const struct throw_and_return_weapon *,
+                                       boolean, int *, int *);
 
 /* ### drawing.c ### */
 
@@ -1465,6 +1468,7 @@ extern boolean picking_at(coordxy, coordxy);
 extern void breakchestlock(struct obj *, boolean) NONNULLARG1;
 extern void reset_pick(void);
 extern void maybe_reset_pick(struct obj *);
+extern void maybe_reset_magic_key(struct obj *) NONNULLARG1;
 extern struct obj *autokey(boolean);
 extern int pick_lock(struct obj *, coordxy, coordxy, struct obj *);
 extern boolean u_have_forceable_weapon(void);
@@ -1686,6 +1690,7 @@ extern void free_omailcmd(struct obj *) NONNULLARG1;
 extern struct obj *mkobj_at(char, coordxy, coordxy, boolean);
 extern struct obj *mksobj_at(int, coordxy, coordxy, boolean, boolean);
 extern struct obj *mksobj_migr_to_species(int, unsigned, boolean, boolean);
+extern int mkobj_otyp_from_oclass(int);
 extern struct obj *mkobj(int, boolean) NONNULL;
 extern int rndmonnum_adj(int, int);
 extern int rndmonnum(void);
@@ -2319,6 +2324,7 @@ extern char *yname(struct obj *) NONNULL NONNULLARG1;
 extern char *Yname2(struct obj *) NONNULL NONNULLARG1;
 extern char *ysimple_name(struct obj *) NONNULL NONNULLARG1;
 extern char *Ysimple_name2(struct obj *) NONNULL NONNULLARG1;
+extern char *my_your_name(struct obj *obj) NONNULL NONNULLARG1;
 extern char *simpleonames(struct obj *) NONNULL NONNULLARG1;
 extern char *ansimpleoname(struct obj *) NONNULL NONNULLARG1;
 extern char *thesimpleoname(struct obj *) NONNULL NONNULLARG1;
@@ -2384,9 +2390,10 @@ extern void next_opt(winid, const char *) NONNULLARG2;
 extern int fruitadd(char *, struct fruit *) NONNULLARG1;
 extern boolean parsebindings(char *) NONNULLARG1;
 extern void oc_to_str(char *, char *) NONNULLARG12;
-extern void add_menu_cmd_alias(char, char);
-extern char get_menu_cmd_key(char);
-extern char map_menu_cmd(char);
+extern void add_menu_cmd_alias(char, int);
+extern char get_menu_cmd_key(int);
+extern int get_menu_key_cmd(char);
+extern void init_default_menu_keys(void);
 extern char *collect_menu_keys(char *, unsigned, boolean) NONNULLARG1;
 extern void show_menu_controls(winid, boolean);
 extern void assign_warnings(uchar *) NONNULLARG1;
@@ -3056,6 +3063,7 @@ extern boolean block_door(coordxy, coordxy);
 extern boolean block_entry(coordxy, coordxy);
 extern char *shk_your(char *, struct obj *) NONNULLPTRS;
 extern char *Shk_Your(char *, struct obj *) NONNULLPTRS;
+extern char *my_your(char *, struct obj *) NONNULLPTRS;
 extern void globby_bill_fixup(struct obj *, struct obj *) NONNULLARG12;
 /*extern void globby_donation(struct obj *, struct obj *); */
 extern void credit_report(struct monst *shkp, int idx,
@@ -3096,6 +3104,7 @@ extern const char *maybe_gasp(struct monst *) NONNULLARG1;
 extern const char *cry_sound(struct monst *) NONNULLARG1;
 extern int domonnoise(struct monst *) NONNULLARG1;
 extern int dotalk(void);
+extern const char *walltalkmsg(void);
 extern int tiphat(void);
 #ifdef USER_SOUNDS
 extern int add_sound_mapping(const char *) NONNULLARG1;
@@ -3971,6 +3980,7 @@ extern int wiz_show_wmodes(void);
 extern int wiz_smell(void);
 extern int wiz_telekinesis(void);
 extern int wiz_where(void);
+extern int wiz_throwranges(void);
 extern int wiz_wish(void);
 extern void makemap_remove_mons(void);
 extern void wiz_levltyp_legend(void);
