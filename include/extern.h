@@ -325,7 +325,9 @@ extern int midnight(void);
 extern int l_get_config_errors(lua_State *) NONNULLARG1;
 #endif
 #endif
+#ifdef SAVECONFIG
 extern int do_write_config_file(void);
+#endif
 extern boolean parse_config_line(char *) NONNULLARG1;
 #ifdef USER_SOUNDS
 extern boolean can_read_file(const char *) NONNULLARG1;
@@ -877,7 +879,7 @@ extern int breakobj(struct obj *, coordxy, coordxy, boolean, boolean) NONNULLARG
 extern boolean breaktest(struct obj *) NONNULLARG1;
 extern boolean walk_path(coord *, coord *,
                          boolean(*)(void *, coordxy, coordxy), genericptr_t) NONNULLARG12;
-extern void calc_othrow_ranges(struct obj *, enum toss_types,
+extern int calc_othrow_ranges(struct obj *, enum toss_types,
                                        const struct throw_and_return_weapon *,
                                        boolean, int *, int *);
 
@@ -1278,6 +1280,14 @@ extern int inv_cnt(boolean);
 extern long money_cnt(struct obj *) NO_NNARGS;
 extern void spot_checks(coordxy, coordxy, schar);
 extern int rounddiv(long, int);
+
+/* ### hackperm.c ### */
+
+extern FILE *fopen_userfile(const char *, const char *) NONNULLPTRS;
+extern FILE *fcreate_userfile(const char *) NONNULLPTRS;
+extern boolean nh_drop_privs(struct nh_privs *) NONNULLARG1;
+extern void nh_regain_privs(struct nh_privs *) NONNULLARG1;
+extern boolean nh_surrender_privs(void);
 
 /* ### strutil.c ### */
 
@@ -2395,6 +2405,8 @@ extern char get_menu_cmd_key(int);
 extern int get_menu_key_cmd(char);
 extern void init_default_menu_keys(void);
 extern char *collect_menu_keys(char *, unsigned, boolean) NONNULLARG1;
+extern int get_menu_key_cmd_idx_by_key(char);
+extern int get_menu_key_cmd_idx_by_cmd(enum menu_keyb_cmds);
 extern void show_menu_controls(winid, boolean);
 extern void assign_warnings(uchar *) NONNULLARG1;
 extern char *nh_getenv(const char *) NONNULLARG1;
